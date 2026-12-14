@@ -46,6 +46,26 @@ public struct AlbumQueue<Song> {
         self.init(albums: albums, firstAlbum: firstAlbum, using: &generator)
     }
 
+    /// A queue with the albums in the order given. Use it to restore a saved queue.
+    /// Empty albums are left out.
+    public init(orderedAlbums albums: [[Song]]) {
+        var songs: [Song] = []
+        var albumStartIndices: [Int] = []
+        for album in albums where !album.isEmpty {
+            albumStartIndices.append(songs.count)
+            songs.append(contentsOf: album)
+        }
+        self.songs = songs
+        self.albumStartIndices = albumStartIndices
+    }
+
+    /// The songs of each album, in queue order.
+    public var albums: [[Song]] {
+        (0..<albumCount).compactMap { album in
+            songIndices(ofAlbumAt: album).map { Array(songs[$0]) }
+        }
+    }
+
     /// Splits `songs` into albums. The albums are in the order of their first song,
     /// and the songs in each album keep their order from `songs`.
     public static func groupedByAlbum<Key: Hashable>(_ songs: [Song], albumKey: (Song) -> Key) -> [[Song]] {

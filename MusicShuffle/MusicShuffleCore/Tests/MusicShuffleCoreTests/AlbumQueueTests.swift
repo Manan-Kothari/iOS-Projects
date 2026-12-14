@@ -97,4 +97,14 @@ struct AlbumQueueTests {
         let grouped = AlbumQueue<(String, String)>.groupedByAlbum(playlist) { $0.1 }
         #expect(grouped.map { $0.map(\.0) } == [["s1", "s3"], ["s2", "s5"], ["s4"]])
     }
+
+    @Test func restoresASavedOrderWithoutShuffling() {
+        var generator = SeededGenerator(state: 3)
+        let original = AlbumQueue(albums: albums, using: &generator)
+        let restored = AlbumQueue(orderedAlbums: original.albums + [[]])
+
+        #expect(restored.songs == original.songs)
+        #expect(restored.albumStartIndices == original.albumStartIndices)
+        #expect(restored.albums == original.albums)
+    }
 }

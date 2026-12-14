@@ -44,7 +44,7 @@ struct PlayCountReconcilerTests {
             previous: [1: PlayCountSnapshot(playCount: 5, checkedAt: monday)], now: tuesday)
         #expect(result.events == [
             event(current, at: lastPlayed, kind: .exact),
-            event(current, at: date("2026-11-16T14:00:00Z"), count: 2, kind: .estimated),
+            event(current, at: date("2026-11-16T14:00:00Z"), count: 2, kind: .estimated, windowStart: monday),
         ])
     }
 
@@ -54,7 +54,7 @@ struct PlayCountReconcilerTests {
         let result = PlayCountReconciler.reconcile(
             songs: [current],
             previous: [1: PlayCountSnapshot(playCount: 5, checkedAt: monday)], now: tuesday)
-        #expect(result.events == [event(current, at: date("2026-11-16T20:00:00Z"), count: 2, kind: .estimated)])
+        #expect(result.events == [event(current, at: date("2026-11-16T20:00:00Z"), count: 2, kind: .estimated, windowStart: monday)])
     }
 
     @Test func aLowerCountResetsTheSnapshot() {

@@ -44,6 +44,7 @@ func song(_ id: UInt64,
                 duration: duration)
 }
 
-func event(_ song: LibrarySong, at date: Date, count: Int = 1, kind: PlayEvent.Kind = .exact) -> PlayEvent {
-    PlayEvent(song: song, date: date, count: count, kind: kind)
+func event(_ song: LibrarySong, at date: Date, count: Int = 1, kind: PlayEvent.Kind = .exact,
+           windowStart: Date? = nil) -> PlayEvent {
+    PlayEvent(song: song, date: date, count: count, kind: kind, windowStart: windowStart)
 }

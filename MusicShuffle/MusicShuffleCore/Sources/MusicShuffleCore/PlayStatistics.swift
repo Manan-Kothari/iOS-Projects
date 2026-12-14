@@ -45,7 +45,8 @@ public struct PlayStatistics: Equatable, Sendable {
         listeningTime = events.reduce(0) { $0 + $1.listeningTime }
 
         topSongs = Self.rank(events, limit: limit) {
-            (String($0.songID), $0.title, "\($0.artist) · \($0.albumTitle)")
+            // The key does not use the song ID, because the iPhone and the Mac give different IDs to a song.
+            ($0.songKey, $0.title, "\($0.artist) · \($0.albumTitle)")
         }
         topArtists = Self.rank(events, limit: limit) { ($0.artist, $0.artist, nil) }
         topAlbums = Self.rank(events, limit: limit) {

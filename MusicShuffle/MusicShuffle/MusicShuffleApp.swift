@@ -43,15 +43,21 @@ struct MusicShuffleApp: App {
                         let id = song.persistentID
                         Task { await recorder.checkSong(id: id) }
                     }
-                    player.prepareLibraryShuffle()
-                    await recorder.checkLibrary()
+                    player.restoreQueue()
+                    recorder.catchUp()
+                    await recorder.startSync()
                 }
         }
         .onChange(of: scenePhase) { _, phase in
             switch phase {
             case .active:
-                Task { await recorder.checkLibrary() }
+                if libraryAccess == .authorized {
+                    player.refresh()
+                    recorder.catchUp()
+                    Task { await recorder.syncNow() }
+                }
             case .background:
+                recorder.cancelCatchUp()
                 recorder.scheduleBackgroundRefresh()
             default:
                 break

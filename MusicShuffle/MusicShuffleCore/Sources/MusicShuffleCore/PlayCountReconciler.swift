@@ -63,11 +63,11 @@ public enum PlayCountReconciler {
             var events = [PlayEvent(song: song, date: lastPlayed, count: 1, kind: .exact)]
             if count > 1 {
                 events.append(PlayEvent(song: song, date: midpoint(since, lastPlayed),
-                                        count: count - 1, kind: .estimated))
+                                        count: count - 1, kind: .estimated, windowStart: since))
             }
             return events
         }
-        return [PlayEvent(song: song, date: midpoint(since, now), count: count, kind: .estimated)]
+        return [PlayEvent(song: song, date: midpoint(since, now), count: count, kind: .estimated, windowStart: since)]
     }
 
     private static func midpoint(_ start: Date, _ end: Date) -> Date {
