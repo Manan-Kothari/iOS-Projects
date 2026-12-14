@@ -17,6 +17,8 @@ public struct LibrarySong: Hashable, Sendable {
     /// The date of the most recent play. The library does not keep older play dates.
     public var lastPlayedDate: Date?
     public var duration: TimeInterval
+    /// The number of tracks on the album. It is 0 when the library does not know it.
+    public var albumTrackCount: Int
 
     public init(id: UInt64,
                 title: String,
@@ -25,7 +27,8 @@ public struct LibrarySong: Hashable, Sendable {
                 albumTitle: String,
                 playCount: Int,
                 lastPlayedDate: Date?,
-                duration: TimeInterval) {
+                duration: TimeInterval,
+                albumTrackCount: Int = 0) {
         self.id = id
         self.title = title
         self.artist = artist
@@ -34,6 +37,7 @@ public struct LibrarySong: Hashable, Sendable {
         self.playCount = playCount
         self.lastPlayedDate = lastPlayedDate
         self.duration = duration
+        self.albumTrackCount = albumTrackCount
     }
 }
 
@@ -65,6 +69,8 @@ public struct PlayEvent: Hashable, Sendable {
     public var windowStart: Date?
     /// The device that saw the plays. It is empty for plays that were saved before sync existed.
     public var deviceID: String
+    /// The number of tracks on the album. It is 0 when it is not known.
+    public var albumTrackCount: Int
 
     public init(songID: UInt64,
                 title: String,
@@ -76,7 +82,8 @@ public struct PlayEvent: Hashable, Sendable {
                 duration: TimeInterval,
                 kind: Kind,
                 windowStart: Date? = nil,
-                deviceID: String = "") {
+                deviceID: String = "",
+                albumTrackCount: Int = 0) {
         self.songID = songID
         self.title = title
         self.artist = artist
@@ -88,6 +95,7 @@ public struct PlayEvent: Hashable, Sendable {
         self.kind = kind
         self.windowStart = windowStart
         self.deviceID = deviceID
+        self.albumTrackCount = albumTrackCount
     }
 
     public init(song: LibrarySong, date: Date, count: Int, kind: Kind, windowStart: Date? = nil) {
@@ -100,7 +108,8 @@ public struct PlayEvent: Hashable, Sendable {
                   count: count,
                   duration: song.duration,
                   kind: kind,
-                  windowStart: windowStart)
+                  windowStart: windowStart,
+                  albumTrackCount: song.albumTrackCount)
     }
 
     /// The end of the time in which estimated plays occurred. The date is the middle of that time.

@@ -28,7 +28,8 @@ struct PlayStatisticsTests {
         #expect(stats.listeningTime == 3 * 200 + 100 + 2 * 300)
         #expect(stats.topSongs.map(\.title) == ["Rock Song", "Jazz Song", "Rock Song 2"])
         #expect(stats.topArtists.map(\.title) == ["Band", "Trio"])
-        #expect(stats.topArtists.map(\.plays) == [4, 2])
+        // Band: 4 track plays on a 2 track guess = 2 album plays. Trio: 2 plays of its 1 song = 2.
+        #expect(stats.topArtists.map(\.plays) == [2, 2])
         #expect(stats.topAlbums.first?.title == "Loud")
         #expect(stats.topAlbums.first?.subtitle == "Band")
         #expect(stats.timelineComponent == .day)
@@ -36,6 +37,21 @@ struct PlayStatisticsTests {
             TimelineBucket(start: date("2026-11-16T00:00:00Z"), plays: 3),
             TimelineBucket(start: date("2026-11-17T00:00:00Z"), plays: 3),
         ])
+    }
+
+    @Test func albumAndArtistPlaysCountWholeAlbums() {
+        func track(_ id: UInt64) -> LibrarySong {
+            var s = song(id, title: "T\(id)", artist: "Band", album: "Ten", playCount: 0, duration: 100)
+            s.albumTrackCount = 10
+            return s
+        }
+        // 25 track plays on a 10 track album: 2 whole album plays. The extra 5 do not count.
+        let plays = (1...5).map { event(track(UInt64($0)), at: date("2026-11-16T09:00:00Z"), count: 5) }
+        let stats = PlayStatistics(events: plays, range: .current(.allTime), calendar: utcCalendar)
+        #expect(stats.totalPlays == 25)
+        #expect(stats.topAlbums.first?.plays == 2)
+        #expect(stats.topArtists.first?.plays == 2)
+        #expect(stats.topSongs.first?.plays == 5)
     }
 
     @Test func allTimeIncludesTheBaselineButNotInTheTimeline() {

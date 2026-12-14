@@ -26,6 +26,7 @@ final class PlayRecord {
     var recordName: String = ""
     /// `true` when the event is in iCloud. Events from other devices come from there.
     var isUploaded: Bool = false
+    var albumTrackCount: Int = 0
 
     init(_ event: PlayEvent, isUploaded: Bool = false) {
         songID = Int64(bitPattern: event.songID)
@@ -41,6 +42,7 @@ final class PlayRecord {
         windowStart = event.windowStart
         recordName = event.recordName
         self.isUploaded = isUploaded
+        albumTrackCount = event.albumTrackCount
     }
 
     var event: PlayEvent {
@@ -54,7 +56,8 @@ final class PlayRecord {
                   duration: duration,
                   kind: PlayEvent.Kind(rawValue: kindRaw) ?? .estimated,
                   windowStart: windowStart,
-                  deviceID: deviceID)
+                  deviceID: deviceID,
+                  albumTrackCount: albumTrackCount)
     }
 }
 

@@ -209,6 +209,7 @@ public final class CloudSync: CKSyncEngineDelegate, @unchecked Sendable {
         record["kind"] = event.kind.rawValue
         record["deviceID"] = event.deviceID
         record["windowStart"] = event.windowStart
+        record["albumTrackCount"] = Int64(event.albumTrackCount)
         return record
     }
 
@@ -228,6 +229,7 @@ public final class CloudSync: CKSyncEngineDelegate, @unchecked Sendable {
         return PlayEvent(songID: UInt64(bitPattern: songID), title: title, artist: artist,
                          albumArtist: albumArtist, albumTitle: albumTitle, date: date, count: Int(count),
                          duration: duration, kind: kind,
-                         windowStart: record["windowStart"] as? Date, deviceID: deviceID)
+                         windowStart: record["windowStart"] as? Date, deviceID: deviceID,
+                         albumTrackCount: Int((record["albumTrackCount"] as? Int64) ?? 0))
     }
 }

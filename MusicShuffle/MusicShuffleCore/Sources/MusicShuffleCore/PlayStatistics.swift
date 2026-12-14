@@ -48,10 +48,9 @@ public struct PlayStatistics: Equatable, Sendable {
             // The key does not use the song ID, because the iPhone and the Mac give different IDs to a song.
             ($0.songKey, $0.title, "\($0.artist) · \($0.albumTitle)")
         }
-        topArtists = Self.rank(events, limit: limit) { ($0.artist, $0.artist, nil) }
-        topAlbums = Self.rank(events, limit: limit) {
-            ("\($0.albumArtist)\u{1F}\($0.albumTitle)", $0.albumTitle, $0.albumArtist)
-        }
+        let albums = Self.albumPlays(events)
+        topAlbums = Self.rankAlbums(albums, limit: limit)
+        topArtists = Self.rankArtists(albums, limit: limit)
 
         let component = Self.timelineComponent(for: range, events: datedEvents)
         timelineComponent = component
@@ -78,11 +77,77 @@ public struct PlayStatistics: Equatable, Sendable {
             RankedItem(id: $0.key, title: $0.value.title, subtitle: $0.value.subtitle,
                        plays: $0.value.plays, listeningTime: $0.value.time)
         }
-        return Array(items.sorted {
+        return sorted(items, limit: limit)
+    }
+
+    private static func sorted(_ items: [RankedItem], limit: Int) -> [RankedItem] {
+        Array(items.sorted {
             if $0.plays != $1.plays { return $0.plays > $1.plays }
             if $0.listeningTime != $1.listeningTime { return $0.listeningTime > $1.listeningTime }
             return $0.title.localizedStandardCompare($1.title) == .orderedAscending
         }.prefix(limit))
+    }
+
+    /// The full plays of one album by one artist.
+    private struct AlbumPlays {
+        let artist: String
+        let albumTitle: String
+        let albumArtist: String
+        let fullPlays: Int
+        let listeningTime: TimeInterval
+    }
+
+    /// An album play is one play of every track of the album. The track plays are added up,
+    /// and the sum is divided by the number of tracks. A part of an album play does not count.
+    private static func albumPlays(_ events: [PlayEvent]) -> [AlbumPlays] {
+        struct Total {
+            var title: String
+            var albumArtist: String
+            var artist: String
+            var plays = 0
+            var time: TimeInterval = 0
+            var trackCount = 0
+            var songs: Set<String> = []
+        }
+        var totals: [String: Total] = [:]
+        for event in events {
+            let key = "\(event.albumArtist)\u{1F}\(event.albumTitle)\u{1F}\(event.artist)"
+            var total = totals[key] ?? Total(title: event.albumTitle, albumArtist: event.albumArtist, artist: event.artist)
+            total.plays += event.count
+            total.time += event.listeningTime
+            total.trackCount = max(total.trackCount, event.albumTrackCount)
+            total.songs.insert(event.songKey)
+            totals[key] = total
+        }
+        return totals.values.map { total in
+            // An old play has no track count. The number of different songs played is the best guess.
+            let tracks = max(total.trackCount, total.songs.count, 1)
+            return AlbumPlays(artist: total.artist, albumTitle: total.title, albumArtist: total.albumArtist,
+                              fullPlays: total.plays / tracks, listeningTime: total.time)
+        }
+    }
+
+    private static func rankAlbums(_ albums: [AlbumPlays], limit: Int) -> [RankedItem] {
+        var merged: [String: RankedItem] = [:]
+        for album in albums {
+            let key = "\(album.albumArtist)\u{1F}\(album.albumTitle)"
+            let old = merged[key]
+            merged[key] = RankedItem(id: key, title: album.albumTitle, subtitle: album.albumArtist,
+                                     plays: (old?.plays ?? 0) + album.fullPlays,
+                                     listeningTime: (old?.listeningTime ?? 0) + album.listeningTime)
+        }
+        return sorted(Array(merged.values), limit: limit)
+    }
+
+    private static func rankArtists(_ albums: [AlbumPlays], limit: Int) -> [RankedItem] {
+        var merged: [String: RankedItem] = [:]
+        for album in albums {
+            let old = merged[album.artist]
+            merged[album.artist] = RankedItem(id: album.artist, title: album.artist, subtitle: nil,
+                                              plays: (old?.plays ?? 0) + album.fullPlays,
+                                              listeningTime: (old?.listeningTime ?? 0) + album.listeningTime)
+        }
+        return sorted(Array(merged.values), limit: limit)
     }
 
     static func timelineComponent(for range: StatsRange, events: [PlayEvent]) -> Calendar.Component {

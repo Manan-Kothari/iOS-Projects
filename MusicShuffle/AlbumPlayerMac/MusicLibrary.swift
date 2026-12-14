@@ -30,6 +30,7 @@ extension LibrarySong {
                   albumTitle: item.album.title ?? "Unknown Album",
                   playCount: item.playCount,
                   lastPlayedDate: item.lastPlayedDate,
-                  duration: Double(item.totalTime) / 1000)
+                  duration: Double(item.totalTime) / 1000,
+                  albumTrackCount: Int(item.album.trackCount))
     }
 }
