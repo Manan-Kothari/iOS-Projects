@@ -19,8 +19,15 @@ final class PlayRecord {
     var count: Int
     var duration: TimeInterval
     var kindRaw: String
+    // The properties below came with sync. They have default values, so that SwiftData can
+    // migrate a store that was made before. Rows from before sync have an empty device.
+    var deviceID: String = ""
+    var windowStart: Date?
+    var recordName: String = ""
+    /// `true` when the event is in iCloud. Events from other devices come from there.
+    var isUploaded: Bool = false
 
-    init(_ event: PlayEvent) {
+    init(_ event: PlayEvent, isUploaded: Bool = false) {
         songID = Int64(bitPattern: event.songID)
         title = event.title
         artist = event.artist
@@ -30,6 +37,10 @@ final class PlayRecord {
         count = event.count
         duration = event.duration
         kindRaw = event.kind.rawValue
+        deviceID = event.deviceID
+        windowStart = event.windowStart
+        recordName = event.recordName
+        self.isUploaded = isUploaded
     }
 
     var event: PlayEvent {
@@ -41,7 +52,9 @@ final class PlayRecord {
                   date: date,
                   count: count,
                   duration: duration,
-                  kind: PlayEvent.Kind(rawValue: kindRaw) ?? .estimated)
+                  kind: PlayEvent.Kind(rawValue: kindRaw) ?? .estimated,
+                  windowStart: windowStart,
+                  deviceID: deviceID)
     }
 }
 
@@ -79,19 +92,27 @@ final class LibraryCheck {
 public actor PlayHistoryStore: ModelActor {
     public nonisolated let modelExecutor: any ModelExecutor
     public nonisolated let modelContainer: ModelContainer
+    /// Names this device. New events get this name, and sync uses it to tell devices apart.
+    public nonisolated let deviceID: String
 
     static let schema = Schema([PlayRecord.self, SongSnapshot.self, LibraryCheck.self])
 
-    public static func makeContainer(inMemory: Bool = false) throws -> ModelContainer {
-        let configuration = ModelConfiguration("PlayHistory", schema: schema, isStoredInMemoryOnly: inMemory)
+    public static func makeContainer(inMemory: Bool = false, url: URL? = nil) throws -> ModelContainer {
+        let configuration: ModelConfiguration
+        if let url {
+            configuration = ModelConfiguration("PlayHistory", schema: schema, url: url)
+        } else {
+            configuration = ModelConfiguration("PlayHistory", schema: schema, isStoredInMemoryOnly: inMemory)
+        }
         return try ModelContainer(for: schema, configurations: configuration)
     }
 
-    public init(modelContainer: ModelContainer) {
+    public init(modelContainer: ModelContainer, deviceID: String = "local") {
         let context = ModelContext(modelContainer)
         context.autosaveEnabled = false
         modelExecutor = DefaultSerialModelExecutor(modelContext: context)
         self.modelContainer = modelContainer
+        self.deviceID = deviceID
     }
 
     /// Compares the play counts of `songs` with the last check and saves the new plays.
@@ -110,7 +131,13 @@ public actor PlayHistoryStore: ModelActor {
         }
         let result = PlayCountReconciler.reconcile(songs: songs, previous: previous, now: now)
 
-        for event in result.events {
+        // Stamp the new events with this device, so that sync can tell where they came from.
+        let events = result.events.map { event -> PlayEvent in
+            var event = event
+            event.deviceID = deviceID
+            return event
+        }
+        for event in events {
             modelContext.insert(PlayRecord(event))
         }
         for (songID, snapshot) in result.snapshots {
@@ -131,7 +158,7 @@ public actor PlayHistoryStore: ModelActor {
             }
         }
         try modelContext.save()
-        return result.events
+        return events
     }
 
     public func events(in range: StatsRange) throws -> [PlayEvent] {
@@ -145,8 +172,73 @@ public actor PlayHistoryStore: ModelActor {
         return try modelContext.fetch(descriptor).map(\.event)
     }
 
+    /// The statistics of a range. Plays that two devices saw are counted once.
     public func statistics(for range: StatsRange, calendar: Calendar = .current) throws -> PlayStatistics {
-        PlayStatistics(events: try events(in: range), range: range, calendar: calendar)
+        PlayStatistics(events: PlayEventMerger.merge(try events(in: range)), range: range, calendar: calendar)
+    }
+
+    // MARK: - Sync
+
+    /// Gives the events from before sync existed to this device. Call it once at launch.
+    public func claimEventsWithoutDevice() throws {
+        let descriptor = FetchDescriptor<PlayRecord>(predicate: #Predicate { $0.deviceID == "" })
+        let records = try modelContext.fetch(descriptor)
+        guard !records.isEmpty else { return }
+        for record in records {
+            record.deviceID = deviceID
+            record.recordName = record.event.recordName
+        }
+        try modelContext.save()
+    }
+
+    /// Events of this device that are not in iCloud yet. Baseline plays stay on the device,
+    /// because every device has its own baseline.
+    public func eventsToUpload(limit: Int = 2000) throws -> [PlayEvent] {
+        let baseline = PlayEvent.Kind.baseline.rawValue
+        var descriptor = FetchDescriptor<PlayRecord>(
+            predicate: #Predicate { !$0.isUploaded && $0.kindRaw != baseline && $0.deviceID != "" })
+        descriptor.fetchLimit = limit
+        return try modelContext.fetch(descriptor).map(\.event)
+    }
+
+    public func events(named recordNames: [String]) throws -> [PlayEvent] {
+        let descriptor = FetchDescriptor<PlayRecord>(predicate: #Predicate { recordNames.contains($0.recordName) })
+        return try modelContext.fetch(descriptor).map(\.event)
+    }
+
+    public func markUploaded(_ recordNames: [String]) throws {
+        let descriptor = FetchDescriptor<PlayRecord>(predicate: #Predicate { recordNames.contains($0.recordName) })
+        for record in try modelContext.fetch(descriptor) {
+            record.isUploaded = true
+        }
+        try modelContext.save()
+    }
+
+    /// Marks all events of this device as not uploaded. Use it when the iCloud account changes.
+    public func markAllForUpload() throws {
+        let descriptor = FetchDescriptor<PlayRecord>(predicate: #Predicate { $0.isUploaded })
+        for record in try modelContext.fetch(descriptor) where record.deviceID == deviceID {
+            record.isUploaded = false
+        }
+        try modelContext.save()
+    }
+
+    /// Saves events that other devices made. An event that is already here is not saved again.
+    /// - Returns: The number of new events.
+    @discardableResult
+    public func saveRemote(_ events: [PlayEvent]) throws -> Int {
+        let others = events.filter { $0.deviceID != deviceID && $0.kind != .baseline }
+        guard !others.isEmpty else { return 0 }
+        let names = others.map(\.recordName)
+        let known = Set(try modelContext.fetch(FetchDescriptor<PlayRecord>(
+            predicate: #Predicate { names.contains($0.recordName) })).map(\.recordName))
+        var added = 0
+        for event in others where !known.contains(event.recordName) {
+            modelContext.insert(PlayRecord(event, isUploaded: true))
+            added += 1
+        }
+        try modelContext.save()
+        return added
     }
 
     private func fetchLastFullCheck() throws -> LibraryCheck? {

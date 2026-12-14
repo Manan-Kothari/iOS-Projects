@@ -6,39 +6,49 @@
 import MediaPlayer
 import SwiftUI
 
-/// The albums of the queue in play order. Tap an album to play from it.
+/// The queue in a sheet, opened from the player.
 struct QueueView: View {
-    @Environment(PlayerModel.self) private var player
     @Environment(\.dismiss) private var dismiss
-    @State private var searchText = ""
 
     var body: some View {
         NavigationStack {
-            ScrollViewReader { proxy in
-                List(visibleAlbums, id: \.self) { album in
-                    if let info = player.queueAlbum(at: album) {
-                        row(album: album, firstSong: info.firstSong, songCount: info.songCount)
-                    }
+            QueueListView(onSelect: { dismiss() })
+                .toolbar {
+                    Button("Done", systemImage: "checkmark") { dismiss() }
                 }
-                .onAppear {
-                    if let current = player.albumNumber {
-                        proxy.scrollTo(current - 1, anchor: .center)
-                    }
+        }
+    }
+}
+
+/// The albums of the queue in play order. Tap an album to play from it.
+/// Use it inside a `NavigationStack`, because it adds a search field.
+struct QueueListView: View {
+    @Environment(PlayerModel.self) private var player
+    var onSelect: () -> Void = {}
+    @State private var searchText = ""
+
+    var body: some View {
+        ScrollViewReader { proxy in
+            List(visibleAlbums, id: \.self) { album in
+                if let info = player.queueAlbum(at: album) {
+                    row(album: album, firstSong: info.firstSong, songCount: info.songCount)
                 }
             }
-            .navigationTitle(player.queueTitle ?? "Queue")
-            .navigationBarTitleDisplayMode(.inline)
-            .searchable(text: $searchText, prompt: "Album or Artist")
-            .toolbar {
-                Button("Done", systemImage: "checkmark") { dismiss() }
-            }
-            .overlay {
-                if player.albumCount == 0 {
-                    ContentUnavailableView("No Queue", systemImage: "list.bullet",
-                                           description: Text("Shuffle the library, an artist or a playlist to make a queue."))
-                } else if visibleAlbums.isEmpty {
-                    ContentUnavailableView.search(text: searchText)
+            .onAppear {
+                if let current = player.albumNumber {
+                    proxy.scrollTo(current - 1, anchor: .center)
                 }
+            }
+        }
+        .navigationTitle(player.queueTitle ?? "Queue")
+        .navigationBarTitleDisplayMode(.inline)
+        .searchable(text: $searchText, prompt: "Album or Artist")
+        .overlay {
+            if player.albumCount == 0 {
+                ContentUnavailableView("No Queue", systemImage: "list.bullet",
+                                       description: Text("Shuffle the library, an artist or a playlist to make a queue."))
+            } else if visibleAlbums.isEmpty {
+                ContentUnavailableView.search(text: searchText)
             }
         }
     }
@@ -59,7 +69,7 @@ struct QueueView: View {
         let isCurrent = album + 1 == player.albumNumber
         return Button {
             player.playAlbum(at: album)
-            dismiss()
+            onSelect()
         } label: {
             HStack {
                 Text("\(album + 1)")

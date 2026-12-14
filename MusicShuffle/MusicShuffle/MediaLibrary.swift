@@ -41,6 +41,26 @@ enum MediaLibrary {
         return AlbumQueue<MPMediaItem>.groupedByAlbum(items) { $0.albumPersistentID }
     }
 
+    /// The songs of saved albums. A song that is not in the library any more is left out,
+    /// and so is an album that has no songs left.
+    @concurrent
+    nonisolated static func albums(withSongIDs albumIDs: [[UInt64]]) async -> sending [[MPMediaItem]] {
+        var byID: [UInt64: MPMediaItem] = [:]
+        for item in MPMediaQuery.songs().items ?? [] {
+            byID[item.persistentID] = item
+        }
+        return albumIDs.map { $0.compactMap { byID[$0] } }.filter { !$0.isEmpty }
+    }
+
+    /// The other songs of the album of `song`, in track order.
+    @concurrent
+    nonisolated static func album(of albumID: MPMediaEntityPersistentID) async -> sending [MPMediaItem] {
+        let query = MPMediaQuery.albums()
+        query.addFilterPredicate(MPMediaPropertyPredicate(value: NSNumber(value: albumID),
+                                                          forProperty: MPMediaItemPropertyAlbumPersistentID))
+        return query.collections?.first?.items ?? []
+    }
+
     @concurrent
     nonisolated static func artists() async -> sending [MPMediaItemCollection] {
         MPMediaQuery.artists().collections ?? []

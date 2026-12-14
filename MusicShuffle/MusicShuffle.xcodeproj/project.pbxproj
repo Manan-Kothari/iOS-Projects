@@ -8,10 +8,12 @@
 
 /* Begin PBXBuildFile section */
 		A0C0FFEE00000000000000B1 /* MusicShuffleCore in Frameworks */ = {isa = PBXBuildFile; productRef = A0C0FFEE00000000000000C1 /* MusicShuffleCore */; };
+		A0C0FFEE00000000000001B2 /* MusicShuffleCore in Frameworks */ = {isa = PBXBuildFile; productRef = A0C0FFEE00000000000001C2 /* MusicShuffleCore */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		A0A4769A1D55138600EADAA8 /* MusicShuffle.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MusicShuffle.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A0C0FFEE00000000000001A1 /* AlbumPlayerMac.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AlbumPlayerMac.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -33,6 +35,11 @@
 			path = MusicShuffle;
 			sourceTree = "<group>";
 		};
+		A0C0FFEE00000000000001F2 /* AlbumPlayerMac */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = AlbumPlayerMac;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -44,6 +51,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A0C0FFEE00000000000001D1 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A0C0FFEE00000000000001B2 /* MusicShuffleCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -51,6 +66,7 @@
 			isa = PBXGroup;
 			children = (
 				A0C0FFEE00000000000000F1 /* MusicShuffle */,
+				A0C0FFEE00000000000001F2 /* AlbumPlayerMac */,
 				A0A4769B1D55138600EADAA8 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -59,6 +75,7 @@
 			isa = PBXGroup;
 			children = (
 				A0A4769A1D55138600EADAA8 /* MusicShuffle.app */,
+				A0C0FFEE00000000000001A1 /* AlbumPlayerMac.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -89,6 +106,29 @@
 			productReference = A0A4769A1D55138600EADAA8 /* MusicShuffle.app */;
 			productType = "com.apple.product-type.application";
 		};
+		A0C0FFEE00000000000001E1 /* AlbumPlayerMac */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A0C0FFEE00000000000001E2 /* Build configuration list for PBXNativeTarget "AlbumPlayerMac" */;
+			buildPhases = (
+				A0C0FFEE00000000000001D2 /* Sources */,
+				A0C0FFEE00000000000001D1 /* Frameworks */,
+				A0C0FFEE00000000000001D3 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				A0C0FFEE00000000000001F2 /* AlbumPlayerMac */,
+			);
+			name = AlbumPlayerMac;
+			packageProductDependencies = (
+				A0C0FFEE00000000000001C2 /* MusicShuffleCore */,
+			);
+			productName = AlbumPlayerMac;
+			productReference = A0C0FFEE00000000000001A1 /* AlbumPlayerMac.app */;
+			productType = "com.apple.product-type.application";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -102,6 +142,9 @@
 				TargetAttributes = {
 					A0A476991D55138600EADAA8 = {
 						CreatedOnToolsVersion = 7.3.1;
+					};
+					A0C0FFEE00000000000001E1 = {
+						CreatedOnToolsVersion = 27.2;
 					};
 				};
 			};
@@ -123,6 +166,7 @@
 			projectRoot = "";
 			targets = (
 				A0A476991D55138600EADAA8 /* MusicShuffle */,
+				A0C0FFEE00000000000001E1 /* AlbumPlayerMac */,
 			);
 		};
 /* End PBXProject section */
@@ -135,10 +179,24 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A0C0FFEE00000000000001D3 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		A0A476961D55138600EADAA8 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A0C0FFEE00000000000001D2 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -169,6 +227,8 @@
 					"DEBUG=1",
 					"$(inherited)",
 				);
+				/* YES needs a paid developer account (iCloud, CloudKit). Use NO with a free Personal Team. */
+				ICLOUD_ENABLED = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
@@ -195,6 +255,7 @@
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu17;
 				GCC_NO_COMMON_BLOCKS = YES;
+				ICLOUD_ENABLED = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MTL_ENABLE_DEBUG_INFO = NO;
@@ -209,13 +270,15 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = "Entitlements/iOS-$(ICLOUD_ENABLED).entitlements";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = BV24EU3A45;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = MusicShuffle/Info.plist;
-				INFOPLIST_KEY_NSAppleMusicUsageDescription = "MusicShuffle plays the albums in your music library in a random order and counts your plays.";
+				INFOPLIST_KEY_CFBundleDisplayName = "Album Player";
+				INFOPLIST_KEY_NSAppleMusicUsageDescription = "Album Player plays the albums in your music library in a random order and counts your plays.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -227,6 +290,7 @@
 				MARKETING_VERSION = 2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = MananKothari.MusicShuffle;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) ICLOUD_$(ICLOUD_ENABLED)";
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -240,13 +304,15 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = "Entitlements/iOS-$(ICLOUD_ENABLED).entitlements";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = BV24EU3A45;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = MusicShuffle/Info.plist;
-				INFOPLIST_KEY_NSAppleMusicUsageDescription = "MusicShuffle plays the albums in your music library in a random order and counts your plays.";
+				INFOPLIST_KEY_CFBundleDisplayName = "Album Player";
+				INFOPLIST_KEY_NSAppleMusicUsageDescription = "Album Player plays the albums in your music library in a random order and counts your plays.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -258,12 +324,83 @@
 				MARKETING_VERSION = 2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = MananKothari.MusicShuffle;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) ICLOUD_$(ICLOUD_ENABLED)";
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		A0C0FFEE00000000000001E3 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = "Entitlements/Mac-$(ICLOUD_ENABLED).entitlements";
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = BV24EU3A45;
+				ENABLE_APP_SANDBOX = NO;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Album Player";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.music";
+				INFOPLIST_KEY_LSUIElement = YES;
+				INFOPLIST_KEY_NSAppleMusicUsageDescription = "Album Player counts the plays in your Music library, so that your stats match on your iPhone and your Mac.";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 2.0;
+				PRODUCT_BUNDLE_IDENTIFIER = MananKothari.AlbumPlayerMac;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SUPPORTED_PLATFORMS = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) ICLOUD_$(ICLOUD_ENABLED)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		A0C0FFEE00000000000001E4 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = "Entitlements/Mac-$(ICLOUD_ENABLED).entitlements";
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = BV24EU3A45;
+				ENABLE_APP_SANDBOX = NO;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Album Player";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.music";
+				INFOPLIST_KEY_LSUIElement = YES;
+				INFOPLIST_KEY_NSAppleMusicUsageDescription = "Album Player counts the plays in your Music library, so that your stats match on your iPhone and your Mac.";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 2.0;
+				PRODUCT_BUNDLE_IDENTIFIER = MananKothari.AlbumPlayerMac;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SUPPORTED_PLATFORMS = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) ICLOUD_$(ICLOUD_ENABLED)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
 			};
 			name = Release;
 		};
@@ -288,6 +425,15 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		A0C0FFEE00000000000001E2 /* Build configuration list for PBXNativeTarget "AlbumPlayerMac" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A0C0FFEE00000000000001E3 /* Debug */,
+				A0C0FFEE00000000000001E4 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
@@ -299,6 +445,10 @@
 
 /* Begin XCSwiftPackageProductDependency section */
 		A0C0FFEE00000000000000C1 /* MusicShuffleCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = MusicShuffleCore;
+		};
+		A0C0FFEE00000000000001C2 /* MusicShuffleCore */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = MusicShuffleCore;
 		};

@@ -31,3 +31,38 @@ The app saves the play counts when it becomes active, in background refreshes, a
 To be added:
 
 1. App icon artwork.
+
+## Mac menu bar app and iCloud sync
+
+`AlbumPlayerMac` is a menu bar app (no Dock icon). It reads the play counts of the Music app on the Mac,
+with the iTunesLibrary framework. It checks when the song changes, every 15 minutes, and when the Mac wakes up.
+The menu shows this week's plays, the sync state, "Check Music Library Now" and "Open at Login".
+
+With iCloud sync on, the iPhone app and the Mac app share their play history through the private CloudKit
+database of the iCloud account on the device. There is no sign-in screen in the apps. The iCloud account of the
+device is the sign-in, and the apps show its state.
+
+- Each device uploads its own plays and downloads the plays of the other devices.
+- Both devices can see the same play, because the Music library syncs play counts. The statistics keep the plays
+  of the one device that saw the most plays in that time, so a play is counted once (`PlayEventMerger`).
+- Songs are matched across devices by title, artist and album, because the persistent IDs differ.
+- Baseline plays (from before the app tracked a song) stay on the device.
+
+The menu has "Show Menu Bar Icon". With the icon hidden, the app keeps counting plays. Open Album Player again
+from Applications or Spotlight to show the icon. "Open at Login" turns on the first time the app runs from an
+Applications folder. If you turn it off, it stays off.
+
+### Turn iCloud sync on
+
+iCloud (CloudKit) needs a paid Apple Developer Program account. A free Personal Team cannot use it.
+
+1. In Xcode, sign in with the paid account, and set `DEVELOPMENT_TEAM` of both targets to that team.
+2. `ICLOUD_ENABLED` is `YES` in the build settings of the project. Set it to `NO` to build with a free Personal Team.
+   This selects `Entitlements/iOS-YES.entitlements` and `Entitlements/Mac-YES.entitlements`,
+   and compiles the sync code (`ICLOUD_YES`).
+3. Build both apps. Xcode makes the iCloud container `iCloud.MananKothari.MusicShuffle` for the team.
+
+With `ICLOUD_ENABLED = NO`, both apps work on their own and do not use iCloud.
+
+A Mac app with iCloud needs a Mac Development profile. Xcode makes it when it builds on a Mac that is registered
+in the developer account. Xcode registers a Mac by itself when you build the app on that Mac (Cmd+R).

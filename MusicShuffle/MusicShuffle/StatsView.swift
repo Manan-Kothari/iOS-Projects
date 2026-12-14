@@ -14,6 +14,7 @@ struct StatsView: View {
     @State private var customEnd = Date.now
     @State private var statistics: PlayStatistics?
     @State private var loadError: String?
+    @State private var isSharing = false
 
     var body: some View {
         NavigationStack {
@@ -48,9 +49,21 @@ struct StatsView: View {
             }
             .navigationTitle("Stats")
             .toolbar {
-                if recorder.isCheckingLibrary {
-                    ProgressView()
-                        .accessibilityLabel("Checking the music library for new plays")
+                ToolbarItem(placement: .topBarLeading) {
+                    if recorder.isCheckingLibrary {
+                        ProgressView()
+                            .accessibilityLabel("Checking the music library for new plays")
+                    }
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    if let statistics, statistics.totalPlays > 0 {
+                        Button("Share Replay", systemImage: "square.and.arrow.up") { isSharing = true }
+                    }
+                }
+            }
+            .sheet(isPresented: $isSharing) {
+                if let statistics {
+                    ReplayShareView(statistics: statistics)
                 }
             }
             .refreshable { await recorder.checkLibrary() }
@@ -212,7 +225,7 @@ private extension StatsUnit {
     }
 }
 
-private extension StatsRange {
+extension StatsRange {
     var title: String {
         guard let interval else { return "All Time" }
         switch unit {
