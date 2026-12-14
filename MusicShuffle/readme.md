@@ -66,3 +66,11 @@ With `ICLOUD_ENABLED = NO`, both apps work on their own and do not use iCloud.
 
 A Mac app with iCloud needs a Mac Development profile. Xcode makes it when it builds on a Mac that is registered
 in the developer account. Xcode registers a Mac by itself when you build the app on that Mac (Cmd+R).
+
+## Mac installer
+
+`scripts/make-mac-installer.sh` builds a signed and notarized `.pkg` of the menu bar app in `build/installer/`.
+Run it on the Mac that has the Developer ID certificates. Before the first run, add the "Developer ID
+Application" and "Developer ID Installer" certificates in Xcode (Settings > Accounts > Manage Certificates).
+Then store the notary login once: `xcrun notarytool store-credentials AlbumPlayerNotary`.
+Raise `MARKETING_VERSION` in the project before each release.
