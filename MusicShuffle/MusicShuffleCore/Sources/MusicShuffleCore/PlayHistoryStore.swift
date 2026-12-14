@@ -100,9 +100,9 @@ public actor PlayHistoryStore: ModelActor {
     public static func makeContainer(inMemory: Bool = false, url: URL? = nil) throws -> ModelContainer {
         let configuration: ModelConfiguration
         if let url {
-            configuration = ModelConfiguration("PlayHistory", schema: schema, url: url)
+            configuration = ModelConfiguration("PlayHistory", schema: schema, url: url, cloudKitDatabase: .none)
         } else {
-            configuration = ModelConfiguration("PlayHistory", schema: schema, isStoredInMemoryOnly: inMemory)
+            configuration = ModelConfiguration("PlayHistory", schema: schema, isStoredInMemoryOnly: inMemory, cloudKitDatabase: .none)
         }
         return try ModelContainer(for: schema, configurations: configuration)
     }
