@@ -102,8 +102,20 @@ final class PlayerModel {
         loadQueue(title: "Library", play: false) { await MediaLibrary.albums() }
     }
 
-    func shuffleLibrary() {
-        loadQueue(title: "Library", play: true) { await MediaLibrary.albums() }
+    /// The name of the queue that has all the albums of the library.
+    static let libraryTitle = "Library"
+
+    /// `true` when the queue has only the albums of an artist or a playlist.
+    var isScopedQueue: Bool { queueTitle != nil && queueTitle != Self.libraryTitle }
+
+    /// - Parameter albumID: An album to play first. The other albums follow in a random order.
+    func shuffleLibrary(startingWith albumID: MPMediaEntityPersistentID? = nil) {
+        loadQueue(title: Self.libraryTitle, play: true, firstAlbum: albumID) { await MediaLibrary.albums() }
+    }
+
+    /// The position in the queue (from 0) of the album with `albumID`, or `nil` when the queue does not have it.
+    func queueIndex(ofAlbum albumID: MPMediaEntityPersistentID) -> Int? {
+        queue.albumStartIndices.firstIndex { queue.songs[$0].albumPersistentID == albumID }
     }
 
     /// Keeps the current song and its position. The shuffled albums of the library follow the album of that song.
@@ -140,6 +152,7 @@ final class PlayerModel {
                            play: Bool,
                            firstAlbum: MPMediaEntityPersistentID? = nil,
                            resuming: (song: MPMediaItem, time: TimeInterval)? = nil,
+                           step: Int = 0,
                            albums readAlbums: @escaping @MainActor () async -> [[MPMediaItem]]) {
         loadTask?.cancel()
         isLoadingQueue = true
@@ -150,12 +163,15 @@ final class PlayerModel {
             // Do not replace a song that started to play while the albums were read.
             guard play || !isPlaying else { return }
             let first = firstAlbum.flatMap { id in albums.firstIndex { $0.first?.albumPersistentID == id } }
-            startQueue(albums: albums, firstAlbum: first, title: title, play: play, resuming: resuming)
+            // A step counts only when the album that plays stayed first. If the library does not have it,
+            // the new queue starts at a library album, and that is the move.
+            startQueue(albums: albums, firstAlbum: first, title: title, play: play, resuming: resuming,
+                       step: first == nil ? 0 : step)
         }
     }
 
     private func startQueue(albums: [[MPMediaItem]], firstAlbum: Int?, title: String, play: Bool,
-                            resuming: (song: MPMediaItem, time: TimeInterval)? = nil) {
+                            resuming: (song: MPMediaItem, time: TimeInterval)? = nil, step: Int = 0) {
         let newQueue = AlbumQueue(albums: albums, firstAlbum: firstAlbum)
         guard !newQueue.isEmpty else { return }
         queue = newQueue
@@ -171,7 +187,9 @@ final class PlayerModel {
         let resumeSong = resuming.flatMap { resume in
             queue.songs.first { $0.persistentID == resume.song.persistentID }
         }
-        player.nowPlayingItem = resumeSong ?? queue.songs[0]
+        // The first album is at position 0. A step moves forward, or back around the end.
+        let startAlbum = (step + queue.albumCount) % queue.albumCount
+        player.nowPlayingItem = resumeSong ?? queue.songs[queue.albumStartIndices[startAlbum]]
         if play {
             player.play()
         } else {
@@ -207,24 +225,59 @@ final class PlayerModel {
     }
 
     func nextAlbum() {
+        // The app cannot see the queue of another app. Add the shuffled library after the album, then go on.
+        if continueForeignQueue(step: 1) { return }
         guard let current = currentSongIndex(),
               let next = queue.startOfNextAlbum(afterSongAt: current) else { return }
-        player.nowPlayingItem = queue.songs[next]
+        play(songAt: next)
+    }
+
+    /// The app cannot see the queue of another app, so it does not know the album before. The albums
+    /// of the shuffled library follow the album that plays, and the album before it is the last of them.
+    func previousAlbum() {
+        if continueForeignQueue(step: -1) { return }
+        guard let current = currentSongIndex(),
+              let previous = queue.startOfPreviousAlbum(beforeSongAt: current) else { return }
+        play(songAt: previous)
+    }
+
+    /// Plays the song at `index` in our queue. Another app can replace the queue of the system player.
+    /// The system player then ignores a song that is not in its queue, so our queue is set again first.
+    private func play(songAt index: Int) {
+        if !systemQueueIsOurs {
+            player.setQueue(with: MPMediaItemCollection(items: queue.songs))
+            player.shuffleMode = .off
+            player.repeatMode = .all
+        }
+        player.nowPlayingItem = queue.songs[index]
         player.play()
     }
 
-    func previousAlbum() {
-        guard let current = currentSongIndex(),
-              let previous = queue.startOfPreviousAlbum(beforeSongAt: current) else { return }
-        player.nowPlayingItem = queue.songs[previous]
-        player.play()
+    /// `true` when the song that plays is at the same place in the system queue and in our queue.
+    private var systemQueueIsOurs: Bool {
+        guard let item = player.nowPlayingItem else { return false }
+        let index = player.indexOfNowPlayingItem
+        return queue.songs.indices.contains(index) && queue.songs[index].persistentID == item.persistentID
+    }
+
+    /// When another app started the music, adds the shuffled library after the album that plays.
+    /// Then it starts the album `step` places after the one that plays (1 is the next album, -1 the album before).
+    /// It sets the song one time only, because the system player can drop a second set that follows at once.
+    /// Returns `false`, and does nothing, when the queue is not from another app.
+    private func continueForeignQueue(step: Int) -> Bool {
+        // `queueTitle` is `nil` when the queue is not ours. The song can also be missing from the library, for example a streamed song.
+        guard queueTitle == nil, let item = player.nowPlayingItem else { return false }
+        loadQueue(title: Self.libraryTitle, play: true, firstAlbum: item.albumPersistentID,
+                  step: step) {
+            await MediaLibrary.albums()
+        }
+        return true
     }
 
     /// Plays the album at position `album` in the queue (from 0), then continues with the albums after it.
     func playAlbum(at album: Int) {
         guard let songs = queue.songIndices(ofAlbumAt: album) else { return }
-        player.nowPlayingItem = queue.songs[songs.lowerBound]
-        player.play()
+        play(songAt: songs.lowerBound)
     }
 
     /// The first song and the number of songs of the album at position `album` in the queue (from 0).

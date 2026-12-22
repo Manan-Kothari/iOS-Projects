@@ -88,5 +88,6 @@ private struct PlaylistDetailView: View {
             }
         }
         .navigationTitle(playlist.name ?? "Playlist")
+        .swipeToGoBack()
     }
 }

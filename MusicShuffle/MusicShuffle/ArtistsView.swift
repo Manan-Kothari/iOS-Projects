@@ -56,11 +56,12 @@ struct ArtistsView: View {
     }
 }
 
-private struct ArtistDetailView: View {
+struct ArtistDetailView: View {
     @Environment(PlayerModel.self) private var player
     let artist: MPMediaItemCollection
     let onPlay: () -> Void
     @State private var albums: [MPMediaItemCollection] = []
+    @State private var selectedAlbum: MPMediaItemCollection?
 
     var body: some View {
         List {
@@ -73,8 +74,7 @@ private struct ArtistDetailView: View {
             Section("Albums") {
                 ForEach(albums, id: \.persistentID) { album in
                     Button {
-                        player.shuffle(artist: artist, firstAlbum: album.representativeItem?.albumPersistentID)
-                        onPlay()
+                        selectedAlbum = album
                     } label: {
                         HStack {
                             ArtworkView(artwork: album.representativeItem?.artwork, size: 56)
@@ -87,15 +87,42 @@ private struct ArtistDetailView: View {
                             }
                         }
                     }
-                    .accessibilityHint("Plays this album first, then the other albums in a random order")
+                    .accessibilityHint("Shows the choices to play this album")
                 }
             }
         }
+        .albumActions(for: $selectedAlbum, onPlay: onPlay)
+        .swipeToGoBack()
         .navigationTitle(artist.artistName)
         .task {
             guard let artistID = artist.representativeItem?.artistPersistentID else { return }
             albums = await MediaLibrary.albumCollections(byArtist: artistID)
         }
+    }
+}
+
+extension View {
+    /// Goes back one screen when the user swipes to the right anywhere on the screen.
+    /// The edge swipe of the system works also. This gesture ignores up and down scrolling.
+    func swipeToGoBack() -> some View {
+        modifier(SwipeToGoBack())
+    }
+}
+
+private struct SwipeToGoBack: ViewModifier {
+    @Environment(\.dismiss) private var dismiss
+
+    func body(content: Content) -> some View {
+        content.simultaneousGesture(
+            DragGesture(minimumDistance: 30)
+                .onEnded { drag in
+                    let across = drag.translation.width
+                    let down = abs(drag.translation.height)
+                    if across > 80, down < across / 2 {
+                        dismiss()
+                    }
+                }
+        )
     }
 }
 

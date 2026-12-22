@@ -104,7 +104,7 @@ struct PlayerView: View {
         HStack(alignment: .top) {
             Button("Previous Album", systemImage: "chevron.backward.2", action: player.previousAlbum)
                 .frame(width: 44, height: 44)
-                .disabled(player.albumNumber == nil)
+                .disabled(player.nowPlaying == nil)
             Spacer()
             VStack(spacing: 2) {
                 RoutePicker()
@@ -120,7 +120,7 @@ struct PlayerView: View {
             Spacer()
             Button("Next Album", systemImage: "chevron.forward.2", action: player.nextAlbum)
                 .frame(width: 44, height: 44)
-                .disabled(player.albumNumber == nil)
+                .disabled(player.nowPlaying == nil)
         }
         .font(.title3)
         .labelStyle(.iconOnly)

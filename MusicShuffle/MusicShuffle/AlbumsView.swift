@@ -10,6 +10,7 @@ import SwiftUI
 struct AlbumsView: View {
     @Environment(PlayerModel.self) private var player
     @AppStorage(AlbumsLayout.storageKey) private var layout = AlbumsLayout.grid
+    @State private var isShowingSearch = false
 
     var body: some View {
         NavigationStack {
@@ -22,11 +23,21 @@ struct AlbumsView: View {
             .safeAreaInset(edge: .bottom) {
                 if player.isForeignQueue {
                     foreignQueueBanner
+                } else if player.isScopedQueue {
+                    scopedQueueBanner
                 }
+            }
+            .sheet(isPresented: $isShowingSearch) {
+                SearchView { isShowingSearch = false }
             }
             .navigationTitle(player.queueTitle ?? "Albums")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button("Search", systemImage: "magnifyingglass") {
+                        isShowingSearch = true
+                    }
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     if player.isLoadingQueue {
                         ProgressView()
@@ -42,6 +53,24 @@ struct AlbumsView: View {
 }
 
 extension AlbumsView {
+    /// Shown when the queue has only an artist or a playlist.
+    private var scopedQueueBanner: some View {
+        VStack(spacing: 8) {
+            Text("Playing only \(player.queueTitle ?? "this selection").")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+            Button("Back to All Music", systemImage: "square.stack") {
+                player.continueWithShuffledAlbums()
+            }
+            .buttonStyle(.bordered)
+            .disabled(player.isLoadingQueue)
+            .accessibilityHint("Keeps the song that plays, then continues with the albums of the whole library in a random order")
+        }
+        .padding()
+        .frame(maxWidth: .infinity)
+        .background(.bar)
+    }
+
     /// Shown when another app started the music. The app cannot see the queue of that app.
     private var foreignQueueBanner: some View {
         VStack(spacing: 8) {
